@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>CalTrack</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#1a1a18;min-height:100vh}
+.app{max-width:480px;margin:0 auto;background:#f5f5f0;min-height:100vh;padding-bottom:70px}
+.header{padding:16px 16px 10px;text-align:center;background:#fff;border-bottom:1px solid #e5e3dd}
+.header h1{font-size:19px;font-weight:600;color:#1a1a18}
+.header p{font-size:12px;color:#999;margin-top:2px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #e5e3dd;position:sticky;top:0;z-index:100}
+.tab{flex:1;padding:9px 2px 8px;font-size:10px;font-weight:500;color:#aaa;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .2s}
+.tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.active{color:#2e7d32;border-bottom-color:#2e7d32}
+.page{display:none;padding:12px}
+.page.active{display:block}
+.section-label{font-size:10px;font-weight:600;color:#aaa;letter-spacing:.9px;text-transform:uppercase;margin:0 0 7px;padding:0 2px}
+.total-bar{background:#fff;border:1px solid #e5e3dd;border-radius:14px;padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;gap:14px}
+.total-num{font-size:28px;font-weight:600;color:#2e7d32;letter-spacing:-1px}
+.total-label{font-size:11px;color:#aaa;margin-top:1px}
+.total-meta{margin-left:auto;text-align:right}
+.total-goal{font-size:11px;color:#aaa}
+.total-remain{font-size:13px;font-weight:500;margin-top:2px}
+.remain-ok{color:#2e7d32}
+.remain-over{color:#c62828}
+.progress-bar{height:5px;background:#e5e3dd;border-radius:3px;margin-bottom:12px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:#2e7d32;transition:width .4s}
+.progress-fill.over{background:#c62828}
+.category-label{font-size:12px;font-weight:600;color:#555;margin:12px 0 6px;padding:0 2px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.category-label .chv{font-size:14px;color:#bbb;transition:transform .2s;display:inline-block}
+.category-label.collapsed .chv{transform:rotate(-90deg)}
+.food-grid.hidden{display:none}
+.food-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:2px}
+.food-card{background:#fff;border:1px solid #e5e3dd;border-radius:12px;padding:10px;display:flex;flex-direction:column}
+.food-card.full-width{grid-column:1/-1}
+.food-name{font-size:12px;font-weight:500;color:#1a1a18;line-height:1.3;margin-bottom:1px}
+.food-unit{font-size:10px;color:#bbb;margin-bottom:3px}
+.food-kcal{font-size:10px;color:#2e7d32}
+.qty-ctrl{display:flex;align-items:center;gap:7px;margin-top:7px}
+.qty-btn{width:28px;height:28px;border-radius:50%;border:1px solid #e0ddd8;background:#f5f5f0;color:#333;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:300}
+.qty-btn:active{background:#e5e3dd;transform:scale(.93)}
+.qty-num{font-size:15px;font-weight:600;min-width:22px;text-align:center;color:#1a1a18}
+.variant-pills{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.vpill{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;border:1px solid #e0ddd8;background:#f5f5f0;color:#555;cursor:pointer;transition:all .15s;white-space:nowrap}
+.vpill.active{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.vpill:active{transform:scale(.95)}
+.variant-kcal{font-size:10px;color:#2e7d32;margin-bottom:2px}
+.qty-row{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px solid #f0ede8;padding-top:8px}
+.qty-row-label{font-size:11px;color:#aaa;flex:1}
+.custom-section{background:#fff;border:1px solid #e5e3dd;border-radius:12px;padding:12px;margin-bottom:12px}
+.custom-row{display:flex;gap:6px;align-items:center}
+.custom-row input{flex:1;background:#f5f5f0;border:1px solid #ddd;border-radius:8px;padding:8px 10px;color:#1a1a18;font-size:13px;outline:none;-webkit-appearance:none}
+.custom-row input:focus{border-color:#2e7d32}
+.custom-row input::placeholder{color:#ccc}
+.btn-add{background:#2e7d32;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.btn-add:active{background:#1b5e20}
+.extras-list{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.extra-item{display:flex;align-items:center;background:#f5f5f0;border-radius:8px;padding:7px 10px;font-size:12px}
+.extra-name{flex:1;color:#1a1a18}
+.extra-kcal{color:#2e7d32;margin-right:8px;font-size:11px}
+.extra-del{background:none;border:none;color:#ccc;cursor:pointer;font-size:20px;padding:0;line-height:1}
+.net-section{background:#fff;border:1px solid #e5e3dd;border-radius:14px;padding:13px;margin-bottom:12px}
+.net-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px}
+.net-row.total{font-weight:600;font-size:14px;border-top:1px solid #e5e3dd;padding-top:10px;margin-top:4px}
+.net-label{color:#999}
+.badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+.badge-deficit{background:#e8f5e9;color:#2e7d32}
+.badge-surplus{background:#ffebee;color:#c62828}
+.act-total-bar{background:#fff;border:1px solid #e5e3dd;border-radius:14px;padding:13px 15px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.act-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.act-card{background:#fff;border:1px solid #e5e3dd;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.act-icon{width:32px;height:32px;border-radius:9px;background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.act-info{flex:1;min-width:0}
+.act-name{font-size:13px;font-weight:500;color:#1a1a18}
+.act-rate{font-size:10px;color:#bbb}
+.act-dur{display:flex;align-items:center;gap:4px}
+.act-dur input{width:52px;background:#f5f5f0;border:1px solid #ddd;border-radius:6px;padding:5px 6px;color:#1a1a18;font-size:12px;text-align:center;outline:none;-webkit-appearance:none}
+.act-dur input:focus{border-color:#2e7d32}
+.act-dur span{font-size:10px;color:#aaa}
+.act-burned{font-size:11px;color:#2e7d32;font-weight:600;min-width:44px;text-align:right}
+.weight-entry{display:flex;gap:7px;margin-bottom:12px}
+.weight-entry input{flex:1;background:#fff;border:1px solid #e5e3dd;border-radius:10px;padding:10px 12px;color:#1a1a18;font-size:14px;outline:none;-webkit-appearance:none}
+.weight-entry input:focus{border-color:#2e7d32}
+.mini-chart{margin:12px 0;background:#fff;border:1px solid #e5e3dd;border-radius:14px;padding:13px}
+.mini-chart-title{font-size:11px;color:#aaa;margin-bottom:8px}
+.weight-history{display:flex;flex-direction:column;gap:5px}
+.weight-row{background:#fff;border:1px solid #e5e3dd;border-radius:10px;padding:9px 12px;display:flex;align-items:center}
+.weight-date{font-size:11px;color:#aaa;flex:1}
+.weight-val{font-size:14px;font-weight:600;color:#1a1a18}
+.weight-diff{font-size:11px;font-weight:600;margin-right:8px}
+.diff-good{color:#2e7d32}.diff-bad{color:#c62828}.diff-neutral{color:#aaa}
+.profile-form{display:flex;flex-direction:column;gap:11px}
+.form-row{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:11px;color:#999}
+.form-input{background:#fff;border:1px solid #e5e3dd;border-radius:10px;padding:10px 12px;color:#1a1a18;font-size:14px;outline:none;width:100%;-webkit-appearance:none}
+.form-input:focus{border-color:#2e7d32}
+.form-select{background:#fff;border:1px solid #e5e3dd;border-radius:10px;padding:10px 12px;color:#1a1a18;font-size:14px;outline:none;width:100%}
+.btn-save{background:#2e7d32;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;width:100%;margin-top:4px}
+.btn-save:active{background:#1b5e20}
+.profile-card{background:#fff;border:1px solid #e5e3dd;border-radius:14px;padding:13px;margin-bottom:12px}
+.profile-stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0ede8;font-size:13px}
+.profile-stat:last-child{border-bottom:none}
+.profile-stat span:first-child{color:#999}
+.profile-stat span:last-child{font-weight:600}
+.settings-food-list{background:#fff;border:1px solid #e5e3dd;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.settings-cat-title{font-size:10px;font-weight:600;color:#aaa;letter-spacing:.7px;text-transform:uppercase;padding:9px 13px 5px;background:#fafaf8;border-bottom:1px solid #f0ede8}
+.settings-row{display:flex;align-items:center;padding:9px 13px;border-bottom:1px solid #f5f3ef}
+.settings-row:last-child{border-bottom:none}
+.settings-name{font-size:13px;color:#1a1a18;flex:1}
+.settings-unit{font-size:10px;color:#bbb;margin-top:1px}
+.settings-kcal-wrap{display:flex;align-items:center;gap:4px}
+.settings-kcal-input{width:60px;background:#f5f5f0;border:1px solid #ddd;border-radius:7px;padding:5px 7px;font-size:13px;text-align:center;color:#1a1a18;outline:none;-webkit-appearance:none}
+.settings-kcal-input:focus{border-color:#2e7d32}
+.settings-kcal-label{font-size:10px;color:#bbb}
+.settings-save-btn{background:#2e7d32;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;width:100%;margin-bottom:10px}
+.settings-save-btn:active{background:#1b5e20}
+.settings-reset-btn{background:#fff;color:#c62828;border:1px solid #e5e3dd;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;width:100%}
+.settings-note{font-size:11px;color:#aaa;text-align:center;margin-bottom:12px}
+.empty-state{text-align:center;padding:28px;color:#ccc;font-size:13px}
+
+.btn-fechar{display:block;width:100%;margin-top:12px;padding:13px;background:#2e7d32;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;letter-spacing:.2px}
+.btn-fechar:active{background:#1b5e20}
+.btn-fechar.fechado{background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9}
+.hist-view-toggle{display:flex;gap:6px;margin-bottom:12px}
+.vbtn{flex:1;padding:8px;border-radius:8px;border:1px solid #e5e3dd;background:#fff;color:#888;font-size:13px;font-weight:500;cursor:pointer}
+.vbtn.active{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.hist-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hist-nav-btn{background:#fff;border:1px solid #e5e3dd;border-radius:8px;padding:6px 14px;font-size:18px;cursor:pointer;color:#555}
+.hist-nav-btn:active{background:#f0ede8}
+.hist-nav-label{font-size:14px;font-weight:600;color:#1a1a18}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:14px}
+.cal-header{text-align:center;font-size:10px;font-weight:600;color:#aaa;padding:4px 0}
+.cal-day{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;border:1px solid transparent}
+.cal-day.empty{background:transparent;border-color:transparent;cursor:default}
+.cal-day.no-data{background:#f5f5f0;border-color:#eee}
+.cal-day.deficit{background:#e8f5e9;border-color:#c8e6c9}
+.cal-day.surplus{background:#ffebee;border-color:#ffcdd2}
+.cal-day.selected{border-color:#2e7d32!important;border-width:2px}
+.cal-day.today-marker{box-shadow:0 0 0 2px #2e7d32 inset}
+.cal-day-num{font-size:12px;font-weight:500;color:#1a1a18;line-height:1}
+.cal-day-dot{width:4px;height:4px;border-radius:50%;margin-top:2px}
+.cal-day.deficit .cal-day-dot{background:#2e7d32}
+.cal-day.surplus .cal-day-dot{background:#c62828}
+.cal-day-bal{font-size:8px;color:#888;margin-top:1px;line-height:1}
+.hist-summary{background:#fff;border:1px solid #e5e3dd;border-radius:14px;padding:13px;margin-bottom:10px}
+.hist-sum-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid #f5f3ef}
+.hist-sum-row:last-child{border-bottom:none}
+.hist-sum-label{color:#999}
+.hist-sum-val{font-weight:600;color:#1a1a18}
+.hist-sum-val.green{color:#2e7d32}
+.hist-sum-val.red{color:#c62828}
+.hist-day-detail{background:#fff;border:1px solid #e5e3dd;border-radius:14px;padding:13px;margin-bottom:10px}
+.hist-detail-title{font-size:13px;font-weight:600;color:#1a1a18;margin-bottom:8px}
+.hist-detail-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid #f5f3ef}
+.hist-detail-row:last-child{border-bottom:none}
+.hist-detail-label{color:#999}
+.week-row{background:#fff;border:1px solid #e5e3dd;border-radius:10px;padding:10px 13px;margin-bottom:7px;display:flex;align-items:center}
+.week-bar-wrap{flex:1;margin:0 10px;height:6px;background:#f0ede8;border-radius:3px;overflow:hidden}
+.week-bar{height:100%;border-radius:3px;transition:width .3s}
+.week-bar.deficit{background:#2e7d32}
+.week-bar.surplus{background:#c62828}
+.week-label{font-size:12px;color:#888;min-width:60px}
+.week-val{font-size:12px;font-weight:600;min-width:65px;text-align:right}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>🥗 CalTrack</h1>
+    <p id="header-date"></p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('hoje',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Hoje
+    </button>
+    <button class="tab" onclick="switchTab('ativ',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><path d="M10 9l-2 6h8l-2-6M10 15l-1 4M14 15l1 4"/></svg>Ativ.
+    </button>
+    <button class="tab" onclick="switchTab('evolucao',this)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Evolução
+    </button>
+    <button class="tab" onclick="switchTab('perfil',this)">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Perfil
+    </button>
+    <button class="tab" onclick="switchTab('hist',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Histórico
+    </button>
+    <button class="tab" onclick="switchTab('config',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Config
+    </button>
+  </div>
+
+  <div id="page-hoje" class="page active">
+    <div class="total-bar">
+      <div><div class="total-num" id="total-cal">0</div><div class="total-label">kcal consumidas</div></div>
+      <div class="total-meta">
+        <div class="total-goal" id="goal-label">Configure seu perfil</div>
+        <div class="total-remain" id="remain-label"></div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div id="food-categories"></div>
+    <div class="section-label" style="margin-top:14px">Adicionar manualmente</div>
+    <div class="custom-section">
+      <div class="custom-row">
+        <input type="text" id="custom-name" placeholder="Nome do alimento" />
+        <input type="number" id="custom-kcal" placeholder="kcal" style="width:70px" inputmode="decimal" />
+        <button class="btn-add" onclick="addCustom()">+</button>
+      </div>
+      <div class="extras-list" id="extras-list"></div>
+    </div>
+    <div class="net-section">
+      <div class="net-row"><span class="net-label">Consumido</span><span class="net-val" id="net-in">0 kcal</span></div>
+      <div class="net-row"><span class="net-label">Gasto basal (TDEE)</span><span class="net-val" id="net-basal">— kcal</span></div>
+      <div class="net-row"><span class="net-label">Gasto (exercícios)</span><span class="net-val" id="net-out">0 kcal</span></div>
+      <div class="net-row" style="font-size:11px;color:#bbb;padding:2px 0"><span>Gasto total</span><span id="net-gasto-total">—</span></div>
+      <div class="net-row total">
+        <span class="net-label">Saldo do dia</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="net-val" id="net-total">0 kcal</span>
+          <span class="badge" id="net-badge"></span>
+        </div>
+      </div>
+    </div>
+    <button class="btn-fechar" id="btn-fechar" onclick="fecharDia()">✓ Fechar dia</button>
+  </div>
+
+  <div id="page-ativ" class="page">
+    <div class="act-total-bar">
+      <div class="total-num" id="total-burned">0</div>
+      <div style="margin-left:8px"><div class="total-label">kcal gastas hoje</div></div>
+    </div>
+    <div class="section-label">Atividades</div>
+    <div class="act-list" id="act-list"></div>
+    <div class="section-label">Outra atividade</div>
+    <div class="custom-section">
+      <div class="custom-row">
+        <input type="text" id="extra-act-name" placeholder="Ex: Tênis" />
+        <input type="number" id="extra-act-kcal" placeholder="kcal/h" style="width:68px" inputmode="decimal" />
+        <input type="number" id="extra-act-min" placeholder="min" style="width:52px" inputmode="decimal" />
+        <button class="btn-add" onclick="addExtraAct()">+</button>
+      </div>
+      <div class="extras-list" id="extra-act-list"></div>
+    </div>
+  </div>
+
+  <div id="page-evolucao" class="page">
+    <div class="section-label">Registrar peso de hoje</div>
+    <div class="weight-entry">
+      <input type="number" id="weight-input" placeholder="Peso em kg (ex: 68.5)" step="0.1" inputmode="decimal" />
+      <button class="btn-add" onclick="saveWeight()">Salvar</button>
+    </div>
+    <div class="mini-chart" id="mini-chart" style="display:none">
+      <div class="mini-chart-title">Evolução do peso</div>
+      <canvas id="weight-chart" height="120"></canvas>
+    </div>
+    <div class="section-label" style="margin-top:6px">Histórico</div>
+    <div class="weight-history" id="weight-history"></div>
+  </div>
+
+  <div id="page-perfil" class="page">
+    <div class="section-label">Seus dados</div>
+    <div class="profile-form">
+      <div class="form-row"><label class="form-label">Nome</label><input class="form-input" id="p-name" placeholder="Seu nome" /></div>
+      <div class="form-row"><label class="form-label">Sexo biológico</label>
+        <select class="form-select" id="p-sex"><option value="F" selected>Feminino</option><option value="M">Masculino</option></select>
+      </div>
+      <div class="form-row"><label class="form-label">Idade</label><input class="form-input" id="p-age" type="number" inputmode="numeric" placeholder="Ex: 30" /></div>
+      <div class="form-row"><label class="form-label">Altura (cm)</label><input class="form-input" id="p-height" type="number" inputmode="numeric" placeholder="Ex: 165" /></div>
+      <div class="form-row"><label class="form-label">Peso atual (kg)</label><input class="form-input" id="p-weight" type="number" step="0.1" inputmode="decimal" placeholder="Ex: 68.5" /></div>
+      <div class="form-row"><label class="form-label">Nível de atividade</label>
+        <select class="form-select" id="p-activity">
+          <option value="1.2">Sedentário (sem exercícios)</option>
+          <option value="1.375" selected>Levemente ativo (1-3x/semana)</option>
+          <option value="1.55">Moderadamente ativo (3-5x/semana)</option>
+          <option value="1.725">Muito ativo (6-7x/semana)</option>
+        </select>
+      </div>
+      <div class="form-row"><label class="form-label">Meta calórica diária (opcional)</label>
+        <input class="form-input" id="p-goal" type="number" inputmode="numeric" placeholder="Deixe em branco para calcular automaticamente" />
+      </div>
+      <button class="btn-save" onclick="saveProfile()">Salvar perfil</button>
+    </div>
+    <br>
+    <div class="section-label">Resumo calculado</div>
+    <div class="profile-card" id="profile-card" style="display:none">
+      <div class="profile-stat"><span>TMB (metabolismo basal)</span><span id="pc-tmb">—</span></div>
+      <div class="profile-stat"><span>TDEE (gasto total estimado)</span><span id="pc-tdee">—</span></div>
+      <div class="profile-stat"><span>Meta calórica</span><span id="pc-goal">—</span></div>
+      <div class="profile-stat"><span>IMC</span><span id="pc-imc">—</span></div>
+    </div>
+  </div>
+
+  <div id="page-hist" class="page">
+    <div class="hist-view-toggle">
+      <button class="vbtn active" id="vbtn-mes" onclick="setHistView('mes',this)">Mensal</button>
+      <button class="vbtn" id="vbtn-sem" onclick="setHistView('sem',this)">Semanal</button>
+      <button class="vbtn" id="vbtn-dia" onclick="setHistView('dia',this)">Diário</button>
+    </div>
+    <div id="hist-nav" class="hist-nav">
+      <button class="hist-nav-btn" onclick="histNavPrev()">‹</button>
+      <span id="hist-nav-label" class="hist-nav-label"></span>
+      <button class="hist-nav-btn" onclick="histNavNext()">›</button>
+    </div>
+    <div id="hist-calendar"></div>
+    <div id="hist-summary" class="hist-summary"></div>
+    <div id="hist-day-detail" class="hist-day-detail" style="display:none"></div>
+  </div>
+
+  <div id="page-config" class="page">
+    <p class="settings-note">Edite as calorias dos alimentos simples conforme sua porção</p>
+    <div id="settings-food-lists"></div>
+    <button class="settings-save-btn" onclick="saveSettings()">Salvar alterações</button>
+    <button class="settings-reset-btn" onclick="resetSettings()">Restaurar valores originais</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const DEFAULT_SIMPLE = [
+  {cat:'🍚 Carboidratos / Básicos', foods:[
+    {id:'arroz',          name:'Arroz branco',            unit:'col. sopa',    kcalUnit:28},
+    {id:'macarronada',    name:'Macarronada',              unit:'col. sopa',    kcalUnit:38},
+    {id:'mac_alho',       name:'Macarrão alho e óleo',    unit:'col. sopa',    kcalUnit:42},
+    {id:'milho',          name:'Milho cozido',             unit:'col. sopa',    kcalUnit:20},
+    {id:'rap10',          name:'Rap 10',                   unit:'unidades',     kcalUnit:130},
+    {id:'pao_frances',    name:'Pão francês',              unit:'unidades',     kcalUnit:135},
+  ]},
+  {cat:'🍗 Frango', foods:[
+    {id:'frango_desfiado',name:'Frango desfiado',          unit:'col. sopa',    kcalUnit:45},
+    {id:'frango_grelhado',name:'Frango grelhado',          unit:'pedaços',      kcalUnit:110},
+    {id:'frango_frito',   name:'Frango frito',             unit:'pedaços',      kcalUnit:220},
+    {id:'frango_cubos',   name:'Frango em cubos (refog.)', unit:'col. sopa',    kcalUnit:55},
+    {id:'frango_parm',    name:'Frango à parmegiana',      unit:'porções',      kcalUnit:420},
+  ]},
+  {cat:'🥩 Carne bovina', foods:[
+    {id:'carne_bov',      name:'Carne bovina grelhada',   unit:'pedaços 100g', kcalUnit:215},
+    {id:'carne_frita',    name:'Carne frita',              unit:'pedaços 100g', kcalUnit:270},
+    {id:'carne_assada',   name:'Carne assada',             unit:'pedaços 100g', kcalUnit:230},
+    {id:'carne_empanada', name:'Carne empanada',           unit:'pedaços 100g', kcalUnit:290},
+    {id:'carne_panela',   name:'Carne de panela',          unit:'pedaços 100g', kcalUnit:195},
+    {id:'carne_parm',     name:'Carne à parmegiana',       unit:'porções',      kcalUnit:520},
+    {id:'carne_moida',    name:'Carne moída (refog.)',      unit:'col. sopa',    kcalUnit:60},
+  ]},
+  {cat:'🥚 Ovos', foods:[
+    {id:'ovo_mexido',     name:'Ovo mexido',               unit:'unidades',     kcalUnit:100},
+    {id:'ovo_cozido',     name:'Ovo cozido',               unit:'unidades',     kcalUnit:77},
+  ]},
+  {cat:'🥛 Laticínios / Proteínas', foods:[
+    {id:'leite_integral', name:'Leite integral em pó',     unit:'col. sopa',    kcalUnit:50},
+    {id:'leite_desnatado',name:'Leite desnatado',          unit:'copos 200ml',  kcalUnit:70},
+    {id:'mucarela',       name:'Muçarela',                 unit:'fatias',       kcalUnit:65},
+    {id:'whey',           name:'Whey protein',             unit:'scoops (15g)', kcalUnit:60},
+  ]},
+];
+
+const VARIANT_FOODS = [
+  {id:'ovo_frito', name:'Ovo frito', emoji:'🍳', unit:'unidades', variants:[
+    {label:'Sem gordura', kcal:85},
+    {label:'Com azeite',  kcal:110},
+    {label:'Com manteiga',kcal:125},
+  ]},
+  {id:'frango_emp', name:'Frango empanado', emoji:'🍗', unit:'pedaços', variants:[
+    {label:'Filé empanado', kcal:175},
+    {label:'Nuggets',       kcal:220},
+  ]},
+  {id:'batata', name:'Batata frita', emoji:'🍟', unit:'porções', variants:[
+    {label:'Air fryer',  kcal:180},
+    {label:'Frigideira', kcal:310},
+    {label:'McD. P',     kcal:230},
+    {label:'McD. M',     kcal:320},
+    {label:'McD. G',     kcal:490},
+  ]},
+  {id:'pipoca', name:'Pipoca de sal', emoji:'🍿', unit:'porções', variants:[
+    {label:'Caseira',   kcal:90},
+    {label:'Cinema P',  kcal:400},
+    {label:'Cinema M',  kcal:620},
+    {label:'Cinema G',  kcal:900},
+  ]},
+  {id:'borelli', name:'Borelli Torta Limone', emoji:'🍋', unit:'unidades', variants:[
+    {label:'P', kcal:180},
+    {label:'M', kcal:310},
+    {label:'G', kcal:480},
+  ]},
+  {id:'madero', name:'Madero Bacon', emoji:'🍔', unit:'pedidos', variants:[
+    {label:'Só lanche',       kcal:780},
+    {label:'Combo c/ Coca',   kcal:1020},
+    {label:'Combo Coca Zero', kcal:880},
+  ]},
+  {id:'bigmac', name:'Big Mac', emoji:'🍔', unit:'pedidos', variants:[
+    {label:'Só lanche',       kcal:490},
+    {label:'Combo c/ Coca',   kcal:730},
+    {label:'Combo Coca Zero', kcal:590},
+  ]},
+  {id:'bigtasty', name:'Big Tasty', emoji:'🍔', unit:'pedidos', variants:[
+    {label:'Só lanche',       kcal:840},
+    {label:'Combo c/ Coca',   kcal:1080},
+    {label:'Combo Coca Zero', kcal:940},
+  ]},
+  {id:'vinho_tinto', name:'Vinho tinto', emoji:'🍷', unit:'taças', variants:[
+    {label:'Seco',    kcal:85},
+    {label:'Suave',   kcal:100},
+    {label:'Frizante',kcal:90},
+  ]},
+  {id:'vinho_branco', name:'Vinho branco', emoji:'🥂', unit:'taças', variants:[
+    {label:'Seco',    kcal:80},
+    {label:'Suave',   kcal:95},
+    {label:'Frizante',kcal:85},
+  ]},
+  {id:'espumante', name:'Espumante', emoji:'🥂', unit:'taças', variants:[
+    {label:'Brut',     kcal:75},
+    {label:'Moscatel', kcal:110},
+  ]},
+  {id:'caipirinha', name:'Caipirinha de limão', emoji:'🍋', unit:'doses', variants:[
+    {label:'Cachaça', kcal:195},
+    {label:'Vodka',   kcal:185},
+    {label:'Saquê',   kcal:175},
+  ]},
+  {id:'batida', name:'Batida', emoji:'🍓', unit:'doses', variants:[
+    {label:'Morango',   kcal:220},
+    {label:'Maracujá',  kcal:210},
+  ]},
+  {id:'ice', name:'Ice', emoji:'🍶', unit:'garrafinhas (275ml)', variants:[
+    {label:'Ice',       kcal:170},
+  ]},
+  {id:'skol_beats', name:'Skol Beats', emoji:'🍹', unit:'latas (269ml)', variants:[
+    {label:'Beats',     kcal:155},
+  ]},
+  {id:'chop_vinho', name:'Chop de vinho', emoji:'🍷', unit:'copos (300ml)', variants:[
+    {label:'Chop',      kcal:240},
+  ]},
+];
+
+const ACTIVITIES = [
+  {id:'caminhada',  name:'Caminhada',      emoji:'🚶', kcalH:280},
+  {id:'corrida',    name:'Corrida',        emoji:'🏃', kcalH:550},
+  {id:'bicicleta',  name:'Bicicleta',      emoji:'🚴', kcalH:480},
+  {id:'musculacao', name:'Musculação',     emoji:'🏋️', kcalH:350},
+  {id:'tenis',      name:'Tênis',          emoji:'🎾', kcalH:430},
+  {id:'natacao',    name:'Natação',        emoji:'🏊', kcalH:500},
+  {id:'yoga',       name:'Yoga / Pilates', emoji:'🧘', kcalH:200},
+];
+
+let SIMPLE_CATS = JSON.parse(JSON.stringify(DEFAULT_SIMPLE));
+let state = {quantities:{}, variantSel:{}, variantQty:{}, actMinutes:{}, extras:[], extraActs:[], profile:null, weights:[], customKcal:{}};
+let weightChart = null;
+
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem('caltrack5')||'{}'); if(s&&s.quantities!==undefined) state=s; }catch(e){}
+  ['quantities','variantSel','variantQty','actMinutes','customKcal'].forEach(k=>{ state[k]=state[k]||{}; });
+  ['extras','extraActs','weights'].forEach(k=>{ state[k]=state[k]||[]; });
+  applyCustomKcal();
+}
+function save(){ try{ localStorage.setItem('caltrack5',JSON.stringify(state)); }catch(e){} }
+function applyCustomKcal(){
+  SIMPLE_CATS=JSON.parse(JSON.stringify(DEFAULT_SIMPLE));
+  SIMPLE_CATS.forEach(c=>c.foods.forEach(f=>{ if(state.customKcal[f.id]!==undefined) f.kcalUnit=state.customKcal[f.id]; }));
+}
+
+function switchTab(t,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleCat(id){
+  state.collapsed=state.collapsed||{};
+  state.collapsed[id]=!state.collapsed[id];
+  const grid=document.getElementById('grid-'+id);
+  const lbl=document.getElementById('lbl-'+id);
+  if(grid) grid.classList.toggle('hidden', !!state.collapsed[id]);
+  if(lbl) lbl.classList.toggle('collapsed', !!state.collapsed[id]);
+  save();
+}
+
+function renderFoods(){
+  state.collapsed=state.collapsed||{};
+  let html='';
+  SIMPLE_CATS.forEach(c=>{
+    const cid=c.cat.replace(/[^a-z0-9]/gi,'_');
+    const isCollapsed=!!state.collapsed[cid];
+    html+=`<div class="category-label${isCollapsed?' collapsed':''}" id="lbl-${cid}" onclick="toggleCat('${cid}')"><span>${c.cat}</span><span class="chv">▾</span></div><div class="food-grid${isCollapsed?' hidden':''}" id="grid-${cid}">`;
+    c.foods.forEach(f=>{
+      const q=state.quantities[f.id]||0;
+      html+=`<div class="food-card">
+        <div class="food-name">${f.name}</div>
+        <div class="food-unit">${f.unit}</div>
+        <div class="food-kcal">${f.kcalUnit} kcal/${f.unit.split(' ')[0]}</div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty('${f.id}',-1)">−</button>
+          <span class="qty-num" id="qty-${f.id}">${q}</span>
+          <button class="qty-btn" onclick="changeQty('${f.id}',1)">+</button>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  });
+
+  const vid='variantes';
+  const vCollapsed=!!state.collapsed[vid];
+  html+=`<div class="category-label${vCollapsed?' collapsed':''}" id="lbl-${vid}" onclick="toggleCat('${vid}')"><span>🔀 Com variantes</span><span class="chv">▾</span></div><div class="food-grid${vCollapsed?' hidden':''}" id="grid-${vid}">`;
+  VARIANT_FOODS.forEach(vf=>{
+    const sel=state.variantSel[vf.id]!==undefined?state.variantSel[vf.id]:0;
+    const qty=state.variantQty[vf.id]||0;
+    const kcal=vf.variants[sel].kcal;
+    const pills=vf.variants.map((v,i)=>
+      `<button class="vpill${i===sel?' active':''}" onclick="selectVariant('${vf.id}',${i})">${v.label}</button>`
+    ).join('');
+    html+=`<div class="food-card full-width">
+      <div class="food-name">${vf.emoji} ${vf.name}</div>
+      <div class="variant-pills">${pills}</div>
+      <div class="variant-kcal" id="vkcal-${vf.id}">${kcal} kcal por ${vf.unit.split(' ')[0]}</div>
+      <div class="qty-row">
+        <span class="qty-row-label">Quantidade</span>
+        <button class="qty-btn" onclick="changeVQty('${vf.id}',-1)">−</button>
+        <span class="qty-num" id="vqty-${vf.id}">${qty}</span>
+        <button class="qty-btn" onclick="changeVQty('${vf.id}',1)">+</button>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  document.getElementById('food-categories').innerHTML=html;
+}
+
+function changeQty(id,delta){ state.quantities[id]=Math.max(0,(state.quantities[id]||0)+delta); document.getElementById('qty-'+id).textContent=state.quantities[id]; updateTotals(); save(); }
+function selectVariant(id,idx){
+  state.variantSel[id]=idx;
+  const vf=VARIANT_FOODS.find(v=>v.id===id);
+  document.querySelectorAll(`#page-hoje .vpill`).forEach(el=>{
+    const fn=el.getAttribute('onclick');
+    if(fn&&fn.includes(`'${id}'`)){
+      const i=parseInt(fn.match(/,(\d+)\)/)[1]);
+      el.classList.toggle('active',i===idx);
+    }
+  });
+  document.getElementById('vkcal-'+id).textContent=vf.variants[idx].kcal+' kcal por '+vf.unit.split(' ')[0];
+  updateTotals(); save();
+}
+function changeVQty(id,delta){ state.variantQty[id]=Math.max(0,(state.variantQty[id]||0)+delta); document.getElementById('vqty-'+id).textContent=state.variantQty[id]; updateTotals(); save(); }
+
+function calcFoodTotal(){
+  let t=0;
+  SIMPLE_CATS.forEach(c=>c.foods.forEach(f=>{ t+=(state.quantities[f.id]||0)*f.kcalUnit; }));
+  VARIANT_FOODS.forEach(vf=>{ t+=(state.variantQty[vf.id]||0)*vf.variants[state.variantSel[vf.id]||0].kcal; });
+  state.extras.forEach(e=>{ t+=e.kcal; });
+  return t;
+}
+function calcBurnedTotal(){
+  let t=0;
+  ACTIVITIES.forEach(a=>{ t+=((state.actMinutes[a.id]||0)/60)*a.kcalH; });
+  state.extraActs.forEach(e=>{ t+=(e.minutes/60)*e.kcalH; });
+  return Math.round(t);
+}
+function getGoal(){ return state.profile?(state.profile.goal||state.profile.tdee||null):null; }
+
+function updateTotals(){
+  const consumed=calcFoodTotal(), burned=calcBurnedTotal(), goal=getGoal();
+  const tdee=state.profile?state.profile.tdee:null;
+  const gastoTotal=tdee?(tdee+burned):burned;
+
+  document.getElementById('total-cal').textContent=consumed;
+  document.getElementById('net-in').textContent=consumed+' kcal';
+  document.getElementById('net-out').textContent=burned+' kcal';
+  document.getElementById('total-burned').textContent=burned;
+  document.getElementById('net-basal').textContent=tdee?tdee+' kcal':'— (configure perfil)';
+  document.getElementById('net-gasto-total').textContent=tdee?(gastoTotal+' kcal'):'—';
+
+  // saldo = consumido - (tdee + exercícios)
+  const net=tdee?(consumed-gastoTotal):(consumed-burned);
+  const netStr=(net>0?'+':'')+net+' kcal';
+  document.getElementById('net-total').textContent=netStr;
+
+  const badge=document.getElementById('net-badge');
+  if(tdee){
+    badge.textContent=net<=0?'déficit':'superávit';
+    badge.className='badge '+(net<=0?'badge-deficit':'badge-surplus');
+  } else {
+    badge.textContent='';
+  }
+
+  if(goal){
+    document.getElementById('goal-label').textContent='Meta: '+goal+' kcal';
+    const remain=goal-consumed;
+    const el=document.getElementById('remain-label');
+    el.textContent=remain>=0?remain+' kcal restantes':Math.abs(remain)+' kcal acima';
+    el.className='total-remain '+(remain>=0?'remain-ok':'remain-over');
+    const pct=Math.min(100,Math.round((consumed/goal)*100));
+    const bar=document.getElementById('prog-fill');
+    bar.style.width=pct+'%';
+    bar.className='progress-fill'+(consumed>goal?' over':'');
+  } else {
+    document.getElementById('goal-label').textContent='Configure seu perfil';
+    document.getElementById('remain-label').textContent='';
+    document.getElementById('prog-fill').style.width='0%';
+  }
+}
+
+function addCustom(){
+  const name=document.getElementById('custom-name').value.trim();
+  const kcal=parseFloat(document.getElementById('custom-kcal').value);
+  if(!name||isNaN(kcal)||kcal<=0) return;
+  state.extras.push({id:Date.now(),name,kcal});
+  document.getElementById('custom-name').value='';
+  document.getElementById('custom-kcal').value='';
+  renderExtras(); updateTotals(); save();
+}
+function removeExtra(id){ state.extras=state.extras.filter(e=>e.id!==id); renderExtras(); updateTotals(); save(); }
+function renderExtras(){
+  document.getElementById('extras-list').innerHTML=state.extras.map(e=>
+    `<div class="extra-item"><span class="extra-name">${e.name}</span><span class="extra-kcal">${e.kcal} kcal</span><button class="extra-del" onclick="removeExtra(${e.id})">×</button></div>`
+  ).join('');
+}
+
+function renderActivities(){
+  document.getElementById('act-list').innerHTML=ACTIVITIES.map(a=>{
+    const m=state.actMinutes[a.id]||0;
+    const burned=Math.round((m/60)*a.kcalH);
+    return `<div class="act-card">
+      <div class="act-icon">${a.emoji}</div>
+      <div class="act-info"><div class="act-name">${a.name}</div><div class="act-rate">${a.kcalH} kcal/hora</div></div>
+      <div class="act-dur"><input type="number" min="0" step="5" value="${m||''}" placeholder="0" inputmode="numeric" oninput="changeAct('${a.id}',this.value)"/><span>min</span></div>
+      <div class="act-burned" id="burned-${a.id}">${burned>0?burned+' kcal':'—'}</div>
+    </div>`;
+  }).join('');
+}
+function changeAct(id,val){
+  state.actMinutes[id]=Math.max(0,parseInt(val)||0);
+  const a=ACTIVITIES.find(x=>x.id===id);
+  document.getElementById('burned-'+id).textContent=Math.round((state.actMinutes[id]/60)*a.kcalH)||'—';
+  const v=document.getElementById('burned-'+id);
+  const b=Math.round((state.actMinutes[id]/60)*a.kcalH);
+  v.textContent=b>0?b+' kcal':'—';
+  updateTotals(); save();
+}
+function addExtraAct(){
+  const name=document.getElementById('extra-act-name').value.trim();
+  const kcalH=parseFloat(document.getElementById('extra-act-kcal').value);
+  const minutes=parseFloat(document.getElementById('extra-act-min').value);
+  if(!name||isNaN(kcalH)||isNaN(minutes)||minutes<=0) return;
+  state.extraActs.push({id:Date.now(),name,kcalH,minutes});
+  document.getElementById('extra-act-name').value='';
+  document.getElementById('extra-act-kcal').value='';
+  document.getElementById('extra-act-min').value='';
+  renderExtraActs(); updateTotals(); save();
+}
+function removeExtraAct(id){ state.extraActs=state.extraActs.filter(e=>e.id!==id); renderExtraActs(); updateTotals(); save(); }
+function renderExtraActs(){
+  document.getElementById('extra-act-list').innerHTML=state.extraActs.map(e=>{
+    const b=Math.round((e.minutes/60)*e.kcalH);
+    return `<div class="extra-item"><span class="extra-name">${e.name} (${e.minutes}min)</span><span class="extra-kcal">${b} kcal</span><button class="extra-del" onclick="removeExtraAct(${e.id})">×</button></div>`;
+  }).join('');
+}
+
+function saveWeight(){
+  const val=parseFloat(document.getElementById('weight-input').value);
+  if(isNaN(val)||val<=0) return;
+  const today=new Date().toLocaleDateString('pt-BR');
+  const idx=state.weights.findIndex(w=>w.date===today);
+  if(idx>=0) state.weights[idx].kg=val;
+  else state.weights.push({date:today,kg:val,ts:Date.now()});
+  document.getElementById('weight-input').value='';
+  if(state.profile){ state.profile.weight=val; fillProfile(); }
+  renderWeights(); save();
+}
+function renderWeights(){
+  const el=document.getElementById('weight-history');
+  if(!state.weights.length){ el.innerHTML='<div class="empty-state">Nenhum peso registrado ainda</div>'; return; }
+  const sorted=[...state.weights].sort((a,b)=>b.ts-a.ts);
+  const first=[...state.weights].sort((a,b)=>a.ts-b.ts)[0];
+  el.innerHTML=sorted.map((w,i)=>{
+    const prev=sorted[i+1];
+    let dh='';
+    if(i===0&&sorted.length>1){
+      const t=+(w.kg-first.kg).toFixed(1);
+      dh=`<span class="weight-diff ${t<0?'diff-good':t>0?'diff-bad':'diff-neutral'}">${t>0?'+':''}${t}kg total</span>`;
+    } else if(prev){
+      const d=+(w.kg-prev.kg).toFixed(1);
+      dh=`<span class="weight-diff ${d<0?'diff-good':d>0?'diff-bad':'diff-neutral'}">${d>0?'+':''}${d}kg</span>`;
+    }
+    return `<div class="weight-row"><span class="weight-date">${w.date}</span>${dh}<span class="weight-val">${w.kg.toFixed(1)} kg</span></div>`;
+  }).join('');
+  if(state.weights.length>=2){
+    document.getElementById('mini-chart').style.display='block';
+    renderWeightChart([...state.weights].sort((a,b)=>a.ts-b.ts));
+  }
+}
+function renderWeightChart(data){
+  if(weightChart) weightChart.destroy();
+  weightChart=new Chart(document.getElementById('weight-chart'),{
+    type:'line',
+    data:{labels:data.map(d=>d.date),datasets:[{data:data.map(d=>d.kg),borderColor:'#2e7d32',backgroundColor:'rgba(46,125,50,0.07)',tension:.4,pointBackgroundColor:'#2e7d32',pointRadius:4,fill:true}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#bbb',font:{size:10}},grid:{color:'#f0ede8'}},y:{ticks:{color:'#bbb',font:{size:10}},grid:{color:'#f0ede8'}}}}
+  });
+}
+
+function calcTMB(sex,age,h,w){ return sex==='F'?10*w+6.25*h-5*age-161:10*w+6.25*h-5*age+5; }
+function saveProfile(){
+  const name=document.getElementById('p-name').value.trim();
+  const sex=document.getElementById('p-sex').value;
+  const age=parseFloat(document.getElementById('p-age').value);
+  const height=parseFloat(document.getElementById('p-height').value);
+  const weight=parseFloat(document.getElementById('p-weight').value);
+  const actFactor=parseFloat(document.getElementById('p-activity').value);
+  const goalInput=parseFloat(document.getElementById('p-goal').value);
+  if(isNaN(age)||isNaN(height)||isNaN(weight)){alert('Preencha idade, altura e peso.');return;}
+  const tmb=Math.round(calcTMB(sex,age,height,weight));
+  const tdee=Math.round(tmb*actFactor);
+  state.profile={name,sex,age,height,weight,actFactor,tmb,tdee,goal:isNaN(goalInput)?null:goalInput};
+  save(); fillProfile(); updateTotals(); alert('Perfil salvo!');
+}
+function fillProfile(){
+  if(!state.profile) return;
+  const p=state.profile;
+  if(p.name) document.getElementById('p-name').value=p.name;
+  document.getElementById('p-sex').value=p.sex||'F';
+  if(p.age) document.getElementById('p-age').value=p.age;
+  if(p.height) document.getElementById('p-height').value=p.height;
+  if(p.weight) document.getElementById('p-weight').value=p.weight;
+  if(p.actFactor) document.getElementById('p-activity').value=p.actFactor;
+  if(p.goal) document.getElementById('p-goal').value=p.goal;
+  document.getElementById('profile-card').style.display='block';
+  document.getElementById('pc-tmb').textContent=p.tmb+' kcal';
+  document.getElementById('pc-tdee').textContent=p.tdee+' kcal';
+  document.getElementById('pc-goal').textContent=(p.goal||p.tdee)+' kcal';
+  const imc=p.weight&&p.height?(p.weight/((p.height/100)**2)).toFixed(1):'—';
+  document.getElementById('pc-imc').textContent=imc;
+}
+
+function renderSettings(){
+  document.getElementById('settings-food-lists').innerHTML=SIMPLE_CATS.map(c=>`
+    <div class="settings-food-list"><div class="settings-cat-title">${c.cat}</div>
+    ${c.foods.map(f=>`<div class="settings-row">
+      <div style="flex:1;min-width:0"><div class="settings-name">${f.name}</div><div class="settings-unit">por ${f.unit.split(' ')[0]}</div></div>
+      <div class="settings-kcal-wrap"><input class="settings-kcal-input" type="number" id="cfg-${f.id}" value="${f.kcalUnit}" inputmode="decimal" min="0"/><span class="settings-kcal-label">kcal</span></div>
+    </div>`).join('')}
+    </div>`).join('');
+}
+function saveSettings(){
+  SIMPLE_CATS.forEach(c=>c.foods.forEach(f=>{
+    const input=document.getElementById('cfg-'+f.id);
+    if(input){const val=parseFloat(input.value);if(!isNaN(val)&&val>=0){state.customKcal[f.id]=val;f.kcalUnit=val;}}
+  }));
+  save(); renderFoods(); updateTotals(); alert('Calorias atualizadas!');
+}
+function resetSettings(){
+  if(!confirm('Restaurar todos os valores originais?')) return;
+  state.customKcal={};
+  applyCustomKcal();
+  save(); renderSettings(); renderFoods(); updateTotals();
+}
+
+
+// ─── HISTÓRICO ───
+let histView = 'mes';
+let histOffset = 0; // months/weeks offset from current
+let histSelDay = null;
+
+function fecharDia(){
+  const today = new Date().toLocaleDateString('pt-BR');
+  const consumed = calcFoodTotal();
+  const burned = calcBurnedTotal();
+  const tdee = state.profile ? state.profile.tdee : 0;
+  const gastoTotal = tdee + burned;
+  const saldo = consumed - gastoTotal;
+
+  state.dayHistory = state.dayHistory || {};
+  state.dayHistory[today] = {
+    date: today,
+    ts: Date.now(),
+    consumed,
+    burned,
+    tdee,
+    gastoTotal,
+    saldo,
+  };
+
+  // Reset today quantities
+  state.quantities = {};
+  state.variantQty = {};
+  state.variantSel = {};
+  state.actMinutes = {};
+  state.extras = [];
+  state.extraActs = [];
+
+  save();
+  renderFoods();
+  renderExtras();
+  renderActivities();
+  renderExtraActs();
+  updateTotals();
+  renderHist();
+
+  const btn = document.getElementById('btn-fechar');
+  btn.textContent = '✓ Dia fechado!';
+  btn.classList.add('fechado');
+  setTimeout(() => { btn.textContent = '✓ Fechar dia'; btn.classList.remove('fechado'); }, 2500);
+}
+
+function setHistView(v, btn){
+  histView = v;
+  histOffset = 0;
+  histSelDay = null;
+  document.querySelectorAll('.vbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHist();
+}
+
+function histNavPrev(){ histOffset--; histSelDay=null; renderHist(); }
+function histNavNext(){ histOffset++; histSelDay=null; renderHist(); }
+
+function parseLocalDate(str){
+  const [d,m,y] = str.split('/');
+  return new Date(+y, +m-1, +d);
+}
+
+function renderHist(){
+  state.dayHistory = state.dayHistory || {};
+  if(histView==='mes') renderHistMes();
+  else if(histView==='sem') renderHistSem();
+  else renderHistDia();
+}
+
+function renderHistMes(){
+  const now = new Date();
+  const ref = new Date(now.getFullYear(), now.getMonth() + histOffset, 1);
+  const year = ref.getFullYear(), month = ref.getMonth();
+  const monthName = ref.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  document.getElementById('hist-nav-label').textContent = monthName.charAt(0).toUpperCase()+monthName.slice(1);
+
+  const firstDay = new Date(year, month, 1).getDay(); // 0=sun
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const todayStr = new Date().toLocaleDateString('pt-BR');
+
+  let calHtml = '<div class="cal-grid">';
+  ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(d => { calHtml += `<div class="cal-header">${d}</div>`; });
+  for(let i=0;i<firstDay;i++) calHtml += '<div class="cal-day empty"></div>';
+  let totalConsumed=0, totalGasto=0, totalSaldo=0, diasCount=0;
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr = String(d).padStart(2,'0')+'/'+String(month+1).padStart(2,'0')+'/'+year;
+    const entry = state.dayHistory[dateStr];
+    const isToday = dateStr===todayStr;
+    const isSel = dateStr===histSelDay;
+    let cls = 'cal-day no-data';
+    let dot = '<div class="cal-day-dot" style="background:transparent"></div>';
+    let bal = '';
+    if(entry){
+      cls = 'cal-day '+(entry.saldo<=0?'deficit':'surplus');
+      dot = '<div class="cal-day-dot"></div>';
+      bal = `<div class="cal-day-bal">${entry.saldo>0?'+':''}${entry.saldo}</div>`;
+      totalConsumed+=entry.consumed; totalGasto+=entry.gastoTotal; totalSaldo+=entry.saldo; diasCount++;
+    }
+    if(isToday) cls+=' today-marker';
+    if(isSel) cls+=' selected';
+    calHtml += `<div class="${cls}" onclick="selectHistDay('${dateStr}')">
+      <div class="cal-day-num">${d}</div>${dot}${bal}
+    </div>`;
+  }
+  calHtml += '</div>';
+  document.getElementById('hist-calendar').innerHTML = calHtml;
+
+  // Summary
+  const avgSaldo = diasCount ? Math.round(totalSaldo/diasCount) : 0;
+  const defDias = Object.values(state.dayHistory).filter(e=>{
+    const dt=parseLocalDate(e.date); return dt.getFullYear()===year&&dt.getMonth()===month&&e.saldo<=0;
+  }).length;
+  document.getElementById('hist-summary').innerHTML = diasCount ? `
+    <div class="hist-sum-row"><span class="hist-sum-label">Dias registrados</span><span class="hist-sum-val">${diasCount}</span></div>
+    <div class="hist-sum-row"><span class="hist-sum-label">Dias em déficit</span><span class="hist-sum-val green">${defDias}</span></div>
+    <div class="hist-sum-row"><span class="hist-sum-label">Média consumida/dia</span><span class="hist-sum-val">${Math.round(totalConsumed/diasCount)} kcal</span></div>
+    <div class="hist-sum-row"><span class="hist-sum-label">Saldo acumulado</span><span class="hist-sum-val ${totalSaldo<=0?'green':'red'}">${totalSaldo>0?'+':''}${totalSaldo} kcal</span></div>
+    <div class="hist-sum-row"><span class="hist-sum-label">Saldo médio/dia</span><span class="hist-sum-val ${avgSaldo<=0?'green':'red'}">${avgSaldo>0?'+':''}${avgSaldo} kcal</span></div>
+  ` : '<div style="text-align:center;color:#bbb;font-size:13px;padding:16px">Nenhum dia fechado neste mês</div>';
+
+  renderHistDayDetail();
+}
+
+function renderHistSem(){
+  const now = new Date();
+  // Week starts on Monday
+  const dayOfWeek = (now.getDay()+6)%7;
+  const monday = new Date(now); monday.setDate(now.getDate()-dayOfWeek+(histOffset*7));
+  const weeks = [];
+  // Show 4 weeks starting from monday
+  for(let w=0;w<4;w++){
+    const wStart = new Date(monday); wStart.setDate(monday.getDate()-w*7);
+    const wEnd = new Date(wStart); wEnd.setDate(wStart.getDate()+6);
+    weeks.push({start:wStart, end:wEnd});
+  }
+  const ref = weeks[0];
+  const label = ref.start.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})+' – '+ref.end.toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('hist-nav-label').textContent = label;
+
+  let html = '';
+  weeks.forEach((w,wi)=>{
+    let wConsumed=0, wGasto=0, wSaldo=0, wDias=0;
+    const days=[];
+    for(let d=0;d<7;d++){
+      const dt=new Date(w.start); dt.setDate(w.start.getDate()+d);
+      const ds=dt.toLocaleDateString('pt-BR');
+      const entry=state.dayHistory[ds];
+      days.push({ds,entry});
+      if(entry){wConsumed+=entry.consumed;wGasto+=entry.gastoTotal;wSaldo+=entry.saldo;wDias++;}
+    }
+    const wLabel = w.start.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})+' – '+w.end.toLocaleDateString('pt-BR',{day:'numeric',month:'short'});
+    const maxAbs = 2000;
+    const barPct = wDias ? Math.min(100, Math.abs(wSaldo)/maxAbs*100) : 0;
+    const barCls = wSaldo<=0?'deficit':'surplus';
+    html += `<div class="week-row">
+      <div style="min-width:0;flex:1">
+        <div style="font-size:11px;color:#aaa;margin-bottom:3px">${wLabel}</div>
+        <div class="week-bar-wrap"><div class="week-bar ${barCls}" style="width:${barPct}%"></div></div>
+      </div>
+      <div style="margin-left:10px;text-align:right">
+        <div style="font-size:10px;color:#aaa">${wDias} dia${wDias!==1?'s':''}</div>
+        <div class="week-val ${wSaldo<=0?'green':'red'}" style="color:${wSaldo<=0?'#2e7d32':'#c62828'}">${wSaldo>0?'+':''}${wSaldo} kcal</div>
+      </div>
+    </div>`;
+    // Day mini-grid
+    html += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px">';
+    days.forEach(({ds,entry})=>{
+      const todayStr=new Date().toLocaleDateString('pt-BR');
+      const isToday=ds===todayStr;
+      const isSel=ds===histSelDay;
+      let cls='cal-day '+(entry?(entry.saldo<=0?'deficit':'surplus'):'no-data');
+      if(isToday) cls+=' today-marker';
+      if(isSel) cls+=' selected';
+      const dn=ds.split('/')[0];
+      html+=`<div class="${cls}" onclick="selectHistDay('${ds}')" style="font-size:11px"><div class="cal-day-num" style="font-size:11px">${dn}</div>${entry?'<div class="cal-day-dot"></div>':''}</div>`;
+    });
+    html += '</div>';
+  });
+  document.getElementById('hist-calendar').innerHTML = html;
+  document.getElementById('hist-summary').innerHTML = '';
+  renderHistDayDetail();
+}
+
+function renderHistDia(){
+  const now = new Date();
+  const days = 30;
+  const entries = [];
+  for(let i=0;i<days;i++){
+    const dt = new Date(now); dt.setDate(now.getDate()-i-(histOffset*days));
+    const ds = dt.toLocaleDateString('pt-BR');
+    entries.push({ds, entry:state.dayHistory[ds], dt});
+  }
+  document.getElementById('hist-nav-label').textContent =
+    entries[entries.length-1].dt.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})
+    +' – '+entries[0].dt.toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'});
+
+  let html = '';
+  entries.filter(e=>e.entry).forEach(({ds,entry})=>{
+    const isSel=ds===histSelDay;
+    const cls=entry.saldo<=0?'deficit':'surplus';
+    html+=`<div class="week-row" style="cursor:pointer;${isSel?'border-color:#2e7d32;border-width:2px':''}" onclick="selectHistDay('${ds}')">
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:500;color:#1a1a18">${ds}</div>
+        <div style="font-size:10px;color:#aaa;margin-top:2px">${entry.consumed} consumido · ${entry.gastoTotal} gasto</div>
+      </div>
+      <div class="badge ${cls==='deficit'?'badge-deficit':'badge-surplus'}">${entry.saldo>0?'+':''}${entry.saldo} kcal</div>
+    </div>`;
+  });
+  if(!html) html='<div style="text-align:center;color:#bbb;font-size:13px;padding:24px">Nenhum dia fechado neste período</div>';
+  document.getElementById('hist-calendar').innerHTML = html;
+  document.getElementById('hist-summary').innerHTML = '';
+  renderHistDayDetail();
+}
+
+function selectHistDay(ds){
+  histSelDay = histSelDay===ds ? null : ds;
+  renderHist();
+}
+
+function renderHistDayDetail(){
+  const detail = document.getElementById('hist-day-detail');
+  if(!histSelDay || !state.dayHistory[histSelDay]){ detail.style.display='none'; return; }
+  const e = state.dayHistory[histSelDay];
+  detail.style.display='block';
+  detail.innerHTML=`
+    <div class="hist-detail-title">📅 ${e.date}</div>
+    <div class="hist-detail-row"><span class="hist-detail-label">Consumido</span><span>${e.consumed} kcal</span></div>
+    <div class="hist-detail-row"><span class="hist-detail-label">Gasto basal (TDEE)</span><span>${e.tdee} kcal</span></div>
+    <div class="hist-detail-row"><span class="hist-detail-label">Gasto exercícios</span><span>${e.burned} kcal</span></div>
+    <div class="hist-detail-row"><span class="hist-detail-label">Gasto total</span><span>${e.gastoTotal} kcal</span></div>
+    <div class="hist-detail-row" style="font-weight:600"><span class="hist-detail-label">Saldo</span><span style="color:${e.saldo<=0?'#2e7d32':'#c62828'}">${e.saldo>0?'+':''}${e.saldo} kcal · ${e.saldo<=0?'déficit ✅':'superávit ⚠️'}</span></div>
+  `;
+}
+
+function init(){
+  load();
+  document.getElementById('header-date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  renderFoods(); renderExtras(); renderActivities(); renderExtraActs(); renderWeights(); renderSettings(); updateTotals(); renderHist();
+  if(state.profile) fillProfile();
+}
+init();
+</script>
+</body>
+</html>
